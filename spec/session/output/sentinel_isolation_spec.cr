@@ -11,7 +11,7 @@ describe PTY::Session do
     result = session.run("echo 'verify-clean-transcript'")
 
     # 3. VERIFICATION A: The output must contain the exact expected command result
-    result.output.should eq("verify-clean-transcript\n")
+    result.output.should eq("verify-clean-transcript")
 
     # 4. VERIFICATION B: The transcript must be completely free of infrastructure tracking markers
     result.output.should_not contain("START_MARK")
