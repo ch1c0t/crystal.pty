@@ -17,17 +17,14 @@ private def harvest_execution_block(
   # 2. Extract exit state code using our reverse-index scanner
   exit_status = extract_status_code(transcript, end_sentinel)
 
-  # 3. Clean the transcript block out of the sentinel sandboxed buffer
-  clean_output = ""
-  if raw_payload = isolate_sandboxed_payload(transcript, start_sentinel, end_sentinel)
-    clean_output = strip_terminal_noise(raw_payload)
-  end
-
-  # 4. Fallback safeguard check if line formatting caused anomalies
-  if clean_output.empty? && !captured_text.empty?
-    debug_log("harvest_execution_block :: Captured Text Fallback", "")
-    clean_output = strip_terminal_noise(captured_text)
-  end
+  # 3. Prefer the payload isolated by its sentinels. An empty payload is
+  # valid command output, so only fall back when the boundaries are missing.
+  clean_output = if raw_payload = isolate_sandboxed_payload(transcript, start_sentinel, end_sentinel)
+                   strip_terminal_noise(raw_payload)
+                 else
+                   debug_log("harvest_execution_block :: Captured Text Fallback", "")
+                   strip_terminal_noise(captured_text)
+                 end
 
   # 5. Final output check confirming what the assertion block will receive
   debug_log("harvest_execution_block :: Completed Evaluation", {

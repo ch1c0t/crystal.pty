@@ -1,5 +1,7 @@
-# Strips control characters, shell prompts, and trailing carrier returns
+# Removes the separator after the start sentinel and normalizes PTY line endings.
+# All remaining bytes belong to the command output and must be preserved.
 private def strip_terminal_noise(text : String) : String
-  # Strip TTY spacing variables, shell markers ($), and root symbols (#)
-  text.strip("\r\n$ #%")
+  text
+    .gsub("\r\n", "\n")
+    .sub(/\A\n/, "")
 end
